@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion Predictor | AI Sentiment Analysis</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --container-bg: #1e1e1e;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --accent-primary: #bb86fc;
+            --accent-secondary: #03dac6;
+            --border-color: #333333;
+            --pos-color: #81c784;
+            --pos-bg: rgba(129, 199, 132, 0.1);
+            --neg-color: #e57373;
+            --neg-bg: rgba(229, 115, 115, 0.1);
+            --highlight-bg: rgba(187, 134, 252, 0.2);
+            --highlight-border: rgba(187, 134, 252, 0.4);
+            --shadow-card: 0 8px 30px rgba(0,0,0,0.5);
+            --transition-main: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .main-wrapper {
+            width: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--container-bg);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-color);
+            transition: var(--transition-main);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 35px;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        form {
+            margin-bottom: 30px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 18px;
+            background-color: rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-size: 1.05rem;
+            font-family: inherit;
+            resize: vertical;
+            transition: var(--transition-main);
+            margin-bottom: 15px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            background-color: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 0 4px rgba(187, 134, 252, 0.15);
+        }
+
+        textarea::placeholder {
+            color: #666;
+        }
+
+        button {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, #985eff 100%);
+            color: #121212;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: var(--transition-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(187, 134, 252, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border-color);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sentiment-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .sentiment-label {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .sentiment-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            padding: 8px 20px;
+            border-radius: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .pos .sentiment-value {
+            color: var(--pos-color);
+            background-color: var(--pos-bg);
+            border: 1px solid rgba(129, 199, 132, 0.3);
+        }
+
+        .neg .sentiment-value {
+            color: var(--neg-color);
+            background-color: var(--neg-bg);
+            border: 1px solid rgba(229, 115, 115, 0.3);
+        }
+
+        .keywords-section {
+            background-color: rgba(255, 255, 255, 0.02);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .keywords-title {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .keywords-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .highlight {
+            background-color: var(--highlight-bg);
+            color: var(--accent-primary);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border: 1px solid var(--highlight-border);
+            transition: var(--transition-main);
+        }
+
+        .highlight:hover {
+            background-color: rgba(187, 134, 252, 0.3);
+            border-color: var(--accent-primary);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            .sentiment-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <div class="container">
+            <h1>Emotion Predictor</h1>
+            <p class="subtitle">AI-powered sentiment analysis for your text.</p>
+
+            <form id="analysisForm" method="POST">
+                <textarea name="text" rows="6" placeholder="Type or paste your text here (e.g., 'I absolutely love this new update!')...">{{ text_input }}</textarea>
+                <button type="submit">
+                    <svg style="width:20px;height:20px;margin-right:10px;" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z" />
+                    </svg>
+                    Analyze Sentiment
+                </button>
+            </form>
+
+            {% if prediction %}
+                <div class="result-section {{ prediction }}">
+                    <div class="sentiment-header">
+                        <span class="sentiment-label">Detected Sentiment:</span>
+                        <span class="sentiment-value">{{ "Positive" if prediction == 'pos' else "Negative" }}</span>
+                    </div>
+
+                    <div class="keywords-section">
+                        <div class="keywords-title">Influential N-grams (Keywords):</div>
+                        <div class="keywords-container">
+                            {% if highlights %}
+                                {% for word in highlights %}
+                                    <span class="highlight">{{ word }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <span style="color: var(--text-secondary); font-style: italic;">No specific influential keywords detected.</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        let isSubmitting = false;
+
+        document.getElementById('analysisForm').addEventListener('submit', function() {
+            isSubmitting = true;
+        });
+
+        window.addEventListener('pagehide', function () {
+            if (!isSubmitting) {
+                navigator.sendBeacon('/shutdown');
+            }
+        });
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'hidden' && !isSubmitting) {
+                navigator.sendBeacon('/shutdown');
+            }
+        });
+    </script>
+</body>
+</html>
